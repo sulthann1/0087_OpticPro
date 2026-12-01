@@ -1,5 +1,8 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
 const env = require('../config/env');
+
+types.setTypeParser(1082, (v) => v);
+types.setTypeParser(1700, (v) => parseFloat(v));
 
 const pool = new Pool({
   connectionString: env.databaseUrl,

@@ -15,4 +15,7 @@ module.exports = {
   refreshSecret: process.env.JWT_REFRESH_SECRET,
   accessTtl: process.env.ACCESS_TOKEN_TTL || '15m',
   refreshTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS) || 7,
+    supabaseUrl: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
+  supabaseServiceKey: process.env.SUPABASE_SERVICE_KEY || '',
+  storageBucket: process.env.SUPABASE_BUCKET || 'frames',
 };

@@ -3,6 +3,7 @@ package com.opticpro.app.di
 import com.opticpro.app.BuildConfig
 import com.opticpro.app.data.remote.AuthApi
 import com.opticpro.app.data.remote.AuthInterceptor
+import com.opticpro.app.data.remote.FrameApi
 import com.opticpro.app.data.remote.TokenAuthenticator
 import dagger.Module
 import dagger.Provides
@@ -50,5 +51,9 @@ object NetworkModule {
             .build()
 
     @Provides @Singleton
+    fun provideFrameApi(retrofit: Retrofit): FrameApi = retrofit.create(FrameApi::class.java)
+
+    @Provides @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
 }
+

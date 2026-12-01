@@ -19,20 +19,32 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.opticpro.app.ui.common.PlaceholderScreen
 import com.opticpro.app.ui.common.ProfileScreen
+import com.opticpro.app.ui.frame.catalogGraph
 import com.opticpro.app.ui.navigation.UserSession
 
-data class TabItem(val route: String, val label: String, val icon: ImageVector, val note: String = "")
+data class TabItem(val route: String, val label: String, val icon: ImageVector)
 
 private const val PROFILE = "profile"
 
+private fun NavGraphBuilder.placeholder(route: String, title: String, note: String) {
+    composable(route) { PlaceholderScreen(title, note) }
+}
+
 @Composable
-private fun RoleScaffold(tabs: List<TabItem>, user: UserSession, onLogout: () -> Unit) {
+private fun RoleScaffold(
+    tabs: List<TabItem>,
+    user: UserSession,
+    onLogout: () -> Unit,
+    graph: NavGraphBuilder.(NavHostController) -> Unit,
+) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
@@ -41,7 +53,7 @@ private fun RoleScaffold(tabs: List<TabItem>, user: UserSession, onLogout: () ->
             NavigationBar {
                 tabs.forEach { tab ->
                     NavigationBarItem(
-                        selected = current == tab.route,
+                        selected = current == tab.route || current?.startsWith("${tab.route}/") == true,
                         onClick = {
                             nav.navigate(tab.route) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -57,11 +69,8 @@ private fun RoleScaffold(tabs: List<TabItem>, user: UserSession, onLogout: () ->
         },
     ) { padding ->
         NavHost(nav, startDestination = tabs.first().route, modifier = Modifier.padding(padding)) {
-            tabs.forEach { tab ->
-                composable(tab.route) {
-                    if (tab.route == PROFILE) ProfileScreen(user, onLogout) else PlaceholderScreen(tab.label, tab.note)
-                }
-            }
+            graph(nav)
+            composable(PROFILE) { ProfileScreen(user, onLogout) }
         }
     }
 }
@@ -69,25 +78,35 @@ private fun RoleScaffold(tabs: List<TabItem>, user: UserSession, onLogout: () ->
 @Composable
 fun CustomerHome(user: UserSession, onLogout: () -> Unit) = RoleScaffold(
     tabs = listOf(
-        TabItem("katalog", "Katalog", Icons.Default.Search, "Dikerjakan pada Minggu 2"),
-        TabItem("resep", "Resep", Icons.Default.Info, "Dikerjakan pada Minggu 2"),
-        TabItem("pesanan", "Pesanan", Icons.AutoMirrored.Filled.List, "Dikerjakan pada Minggu 3"),
-        TabItem("jadwal", "Jadwal", Icons.Default.DateRange, "Dikerjakan pada Minggu 4"),
+        TabItem("katalog", "Katalog", Icons.Default.Search),
+        TabItem("resep", "Resep", Icons.Default.Info),
+        TabItem("pesanan", "Pesanan", Icons.AutoMirrored.Filled.List),
+        TabItem("jadwal", "Jadwal", Icons.Default.DateRange),
         TabItem(PROFILE, "Profil", Icons.Default.Person),
     ),
     user = user,
     onLogout = onLogout,
-)
+) { nav ->
+    catalogGraph(nav, isAdmin = false)
+    placeholder("resep", "Resep", "Dikerjakan pada Minggu 2 bagian 2")
+    placeholder("pesanan", "Pesanan", "Dikerjakan pada Minggu 3")
+    placeholder("jadwal", "Jadwal", "Dikerjakan pada Minggu 4")
+}
 
 @Composable
 fun AdminHome(user: UserSession, onLogout: () -> Unit) = RoleScaffold(
     tabs = listOf(
-        TabItem("dashboard", "Dashboard", Icons.Default.Home, "Dikerjakan pada Minggu 5"),
-        TabItem("katalog", "Katalog", Icons.Default.Search, "Dikerjakan pada Minggu 2"),
-        TabItem("resep", "Resep", Icons.Default.Info, "Dikerjakan pada Minggu 2"),
-        TabItem("pesanan", "Pesanan", Icons.AutoMirrored.Filled.List, "Dikerjakan pada Minggu 3"),
+        TabItem("dashboard", "Dashboard", Icons.Default.Home),
+        TabItem("katalog", "Katalog", Icons.Default.Search),
+        TabItem("resep", "Resep", Icons.Default.Info),
+        TabItem("pesanan", "Pesanan", Icons.AutoMirrored.Filled.List),
         TabItem(PROFILE, "Lainnya", Icons.Default.Menu),
     ),
     user = user,
     onLogout = onLogout,
-)
+) { nav ->
+    placeholder("dashboard", "Dashboard", "Dikerjakan pada Minggu 5")
+    catalogGraph(nav, isAdmin = true)
+    placeholder("resep", "Resep", "Dikerjakan pada Minggu 2 bagian 2")
+    placeholder("pesanan", "Pesanan", "Dikerjakan pada Minggu 3")
+}
