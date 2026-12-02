@@ -83,6 +83,9 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.serialization.json)
 
+    //Image Loading
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
     // Local Storage & Encryption
     implementation(libs.datastore.preferences)
     implementation(libs.tink.android)
