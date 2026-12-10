@@ -67,6 +67,33 @@ const users = [
       console.log('Seed resep selesai.');
     }
 
+        // Dua pesanan contoh untuk Budi (hanya bila belum ada pesanan)
+    const nPesanan = (await pool.query('SELECT count(*)::int AS n FROM pesanan_kacamata')).rows[0].n;
+    if (nPesanan === 0) {
+      const budi = (await pool.query("SELECT id FROM users WHERE lower(email) = 'budi@opticpro.test'")).rows[0].id;
+      const resep = (
+        await pool.query("SELECT id FROM resep_lensa WHERE user_id = $1 AND status_verifikasi = 'Terverifikasi' ORDER BY id LIMIT 1", [budi])
+      ).rows[0];
+      const frames = (await pool.query('SELECT id, harga FROM katalog_frame WHERE stok > 0 ORDER BY id LIMIT 2')).rows;
+      if (resep && frames.length === 2) {
+        const [f1, f2] = frames;
+        await pool.query(
+          `INSERT INTO pesanan_kacamata (kode_pesanan, user_id, resep_id, frame_id, jenis_lensa, coating,
+             harga_frame, harga_lensa, total_harga, catatan, status_pengerjaan, status_pembayaran, created_at)
+           VALUES ('OPT-20261201-0001',$1,$2,$3,'Single Vision','Tanpa',$4,150000,$5,'Pesanan contoh','Menunggu Konfirmasi','Belum Bayar','2026-12-01 10:00+07')`,
+          [budi, resep.id, f1.id, f1.harga, f1.harga + 150000]
+        );
+        await pool.query(
+          `INSERT INTO pesanan_kacamata (kode_pesanan, user_id, resep_id, frame_id, jenis_lensa, coating,
+             harga_frame, harga_lensa, total_harga, status_pengerjaan, status_pembayaran, tanggal_selesai, created_at)
+           VALUES ('OPT-20261125-0001',$1,$2,$3,'Single Vision','Anti-Radiasi',$4,250000,$5,'Selesai','Lunas','2026-11-28 15:00+07','2026-11-25 10:00+07')`,
+          [budi, resep.id, f2.id, f2.harga, f2.harga + 250000]
+        );
+        await pool.query('UPDATE katalog_frame SET stok = stok - 1 WHERE id IN ($1, $2)', [f1.id, f2.id]);
+        console.log('Seed pesanan selesai.');
+      }
+    }
+
   } catch (e) {
     console.error('Gagal seed:', e.message);
     process.exitCode = 1;
