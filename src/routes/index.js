@@ -20,4 +20,6 @@ router.get('/admin/ping', authenticate, requireRole('ADMIN'), (_req, res) => ok(
 
 router.use('/frames', require('./frame'));
 
+router.use('/pesanan', require('./pesanan'));
+
 module.exports = router;
