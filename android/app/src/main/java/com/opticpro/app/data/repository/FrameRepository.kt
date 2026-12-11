@@ -60,6 +60,15 @@ class FrameRepository @Inject constructor(private val api: FrameApi, private val
         if (result is ApiResult.Success) _changes.tryEmit(Unit)
         return result
     }
+    // Memuat sampai 100 frame sekaligus untuk dipilih pada form pesanan
+    suspend fun listAll(): ApiResult<PagedResult<FrameDto>> =
+        caller.call { api.list(null, 1, 100).data ?: error("Respons kosong") }
+
+    // Dipanggil repository lain setelah stok frame berubah (pesanan dibuat, diubah, dibatalkan, dihapus)
+    fun notifyChanged() {
+        _changes.tryEmit(Unit)
+    }
+
 }
 
 private fun FrameInput.toParts(): Map<String, RequestBody> = mapOf(

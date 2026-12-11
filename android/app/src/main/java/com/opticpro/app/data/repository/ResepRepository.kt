@@ -57,6 +57,10 @@ class ResepRepository @Inject constructor(private val api: ResepApi, private val
         return result
     }
 
+    // Resep milik pengguna yang sudah terverifikasi (satu-satunya yang boleh dipakai memesan)
+    suspend fun listVerified(): ApiResult<List<ResepDto>> =
+        caller.call { api.list(null, 1, 100).data?.items.orEmpty().filter { it.terverifikasi } }
+
     suspend fun delete(id: Int): ApiResult<Unit> {
         val result = caller.call {
             api.delete(id)
