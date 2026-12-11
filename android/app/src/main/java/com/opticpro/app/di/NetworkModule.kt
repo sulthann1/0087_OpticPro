@@ -6,6 +6,7 @@ import com.opticpro.app.data.remote.AuthInterceptor
 import com.opticpro.app.data.remote.FrameApi
 import com.opticpro.app.data.remote.ResepApi
 import com.opticpro.app.data.remote.TokenAuthenticator
+import com.opticpro.app.data.remote.PesananApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,6 +26,9 @@ object NetworkModule {
 
     @Provides @Singleton
     fun provideJson(): Json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    @Provides @Singleton
+    fun providePesananApi(retrofit: Retrofit): PesananApi = retrofit.create(PesananApi::class.java)
 
     @Provides @Singleton
     fun provideOkHttp(auth: AuthInterceptor, authenticator: TokenAuthenticator): OkHttpClient =
