@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusOrder
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +36,7 @@ fun FrameDetailScreen(
     isAdmin: Boolean,
     onEdit: (Int) -> Unit,
     onBack: () -> Unit,
+    onOrder: ((Int) -> Unit)? = null,
     vm: FrameDetailViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -58,6 +60,11 @@ fun FrameDetailScreen(
             Text("Jenis bingkai: ${frame.jenisBingkai}")
             Text("Warna: ${frame.warna}")
             if (!frame.deskripsi.isNullOrBlank()) Text(frame.deskripsi)
+            if (!isAdmin && onOrder != null) {
+                Button(onClick = { onOrder(frame.id) }, enabled = frame.stok > 0, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (frame.stok > 0) "Pesan frame ini" else "Stok habis")
+                }
+            }
 
             s.deleteError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (isAdmin) {

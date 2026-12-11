@@ -11,7 +11,7 @@ fun NavGraphBuilder.catalogGraph(nav: NavHostController, isAdmin: Boolean) {
         FrameListScreen(isAdmin, onOpen = { nav.navigate("katalog/$it") }, onAdd = { nav.navigate("frame_form") })
     }
     composable("katalog/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
-        FrameDetailScreen(isAdmin, onEdit = { nav.navigate("frame_form/$it") }, onBack = { nav.popBackStack() })
+        FrameDetailScreen(isAdmin, onEdit = { nav.navigate("frame_form/$it") }, onBack = { nav.popBackStack() },            onOrder = if (isAdmin) null else ({ id: Int -> nav.navigate("pesanan_baru?frameId=$id") }), )
     }
     composable("frame_form") { FrameFormScreen(onDone = { nav.popBackStack() }) }
     composable("frame_form/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {

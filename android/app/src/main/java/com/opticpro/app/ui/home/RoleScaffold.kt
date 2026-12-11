@@ -30,6 +30,7 @@ import com.opticpro.app.ui.common.ProfileScreen
 import com.opticpro.app.ui.frame.catalogGraph
 import com.opticpro.app.ui.navigation.UserSession
 import com.opticpro.app.ui.resep.resepGraph
+import com.opticpro.app.ui.pesanan.pesananGraph
 
 data class TabItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -90,7 +91,7 @@ fun CustomerHome(user: UserSession, onLogout: () -> Unit) = RoleScaffold(
 ) { nav ->
     catalogGraph(nav, isAdmin = false)
     resepGraph(nav, isAdmin = false)
-    placeholder("pesanan", "Pesanan", "Dikerjakan pada Minggu 3")
+    pesananGraph(nav, isAdmin = false)
     placeholder("jadwal", "Jadwal", "Dikerjakan pada Minggu 4")
 }
 
@@ -109,5 +110,5 @@ fun AdminHome(user: UserSession, onLogout: () -> Unit) = RoleScaffold(
     placeholder("dashboard", "Dashboard", "Dikerjakan pada Minggu 5")
     catalogGraph(nav, isAdmin = true)
     resepGraph(nav, isAdmin = true)
-    placeholder("pesanan", "Pesanan", "Dikerjakan pada Minggu 3")
+    pesananGraph(nav, isAdmin = true)
 }
