@@ -33,6 +33,8 @@ import com.opticpro.app.ui.common.ErrorBox
 import com.opticpro.app.ui.common.LoadingBox
 import com.opticpro.app.ui.common.formatTanggal
 import com.opticpro.app.ui.common.formatUkuran
+import com.opticpro.app.ui.pdf.PdfSaveSection
+import com.opticpro.app.ui.pdf.PdfViewModel
 
 @Composable
 fun ResepDetailScreen(
@@ -42,6 +44,8 @@ fun ResepDetailScreen(
     vm: ResepDetailViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val pdf: PdfViewModel = hiltViewModel()
+    val pdfState by pdf.state.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
 
@@ -80,6 +84,9 @@ fun ResepDetailScreen(
             }
             s.actionError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Actions(resep, isAdmin, s.busy, onVerify = vm::verify, onEdit = { onEdit(resep.id) }, onDelete = { confirm = true })
+            if (resep.terverifikasi) {
+                PdfSaveSection("Simpan Kartu Resep (PDF)", pdfState) { pdf.saveKartuResep(resep) }
+            }
         }
     }
     if (confirm) {

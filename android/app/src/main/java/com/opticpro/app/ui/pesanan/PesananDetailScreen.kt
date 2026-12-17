@@ -41,6 +41,8 @@ import com.opticpro.app.ui.common.formatTanggal
 import com.opticpro.app.ui.common.formatTanggalIso
 import com.opticpro.app.ui.common.formatUkuran
 import com.opticpro.app.ui.frame.FrameImage
+import com.opticpro.app.ui.pdf.PdfSaveSection
+import com.opticpro.app.ui.pdf.PdfViewModel
 
 private enum class ConfirmAction { CANCEL, DELETE }
 
@@ -52,6 +54,8 @@ fun PesananDetailScreen(
     vm: PesananDetailViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val pdf: PdfViewModel = hiltViewModel()
+    val pdfState by pdf.state.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
     LaunchedEffect(s.deleted) { if (s.deleted) onBack() }
 
@@ -111,6 +115,7 @@ fun PesananDetailScreen(
                     onDelete = { confirm = ConfirmAction.DELETE },
                 )
             }
+            PdfSaveSection("Simpan Nota (PDF)", pdfState) { pdf.saveNota(p) }
         }
     }
 
