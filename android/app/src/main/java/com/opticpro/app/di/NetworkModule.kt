@@ -19,6 +19,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import com.opticpro.app.data.remote.JadwalApi
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -63,5 +64,8 @@ object NetworkModule {
 
     @Provides @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides @Singleton
+    fun provideJadwalApi(retrofit: Retrofit): JadwalApi = retrofit.create(JadwalApi::class.java)
 }
 
