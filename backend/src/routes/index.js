@@ -22,4 +22,6 @@ router.use('/frames', require('./frame'));
 
 router.use('/pesanan', require('./pesanan'));
 
+router.use('/jadwal', require('./jadwal'));
+
 module.exports = router;
