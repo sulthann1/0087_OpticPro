@@ -20,9 +20,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.opticpro.app.ui.navigation.UserSession
+import androidx.compose.material3.OutlinedButton
 
 @Composable
-fun ProfileScreen(user: UserSession, onLogout: () -> Unit) {
+fun ProfileScreen(user: UserSession, onLogout: () -> Unit, onOpenFiles: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         Text("Profil", style = MaterialTheme.typography.headlineSmall)
@@ -35,6 +36,8 @@ fun ProfileScreen(user: UserSession, onLogout: () -> Unit) {
             }
         }
         Spacer(Modifier.height(24.dp))
+        OutlinedButton(onClick = onOpenFiles, modifier = Modifier.fillMaxWidth()) { Text("File Tersimpan") }
+        Spacer(Modifier.height(8.dp))
         Button(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth()) { Text("Logout") }
     }
     if (confirm) {

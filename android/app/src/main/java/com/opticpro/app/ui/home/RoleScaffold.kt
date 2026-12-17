@@ -31,6 +31,7 @@ import com.opticpro.app.ui.frame.catalogGraph
 import com.opticpro.app.ui.navigation.UserSession
 import com.opticpro.app.ui.resep.resepGraph
 import com.opticpro.app.ui.pesanan.pesananGraph
+import com.opticpro.app.ui.pdf.FilesScreen
 
 data class TabItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -72,7 +73,8 @@ private fun RoleScaffold(
     ) { padding ->
         NavHost(nav, startDestination = tabs.first().route, modifier = Modifier.padding(padding)) {
             graph(nav)
-            composable(PROFILE) { ProfileScreen(user, onLogout) }
+            composable(PROFILE) { ProfileScreen(user, onLogout, onOpenFiles = { nav.navigate("file_tersimpan") }) }
+            composable("file_tersimpan") { FilesScreen() }
         }
     }
 }
