@@ -23,7 +23,7 @@ import com.opticpro.app.ui.navigation.UserSession
 import androidx.compose.material3.OutlinedButton
 
 @Composable
-fun ProfileScreen(user: UserSession, onLogout: () -> Unit, onOpenFiles: () -> Unit) {
+fun ProfileScreen(user: UserSession, onLogout: () -> Unit, onOpenFiles: () -> Unit, onOpenJadwal: (() -> Unit)? = null) {
     var confirm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         Text("Profil", style = MaterialTheme.typography.headlineSmall)
@@ -36,6 +36,10 @@ fun ProfileScreen(user: UserSession, onLogout: () -> Unit, onOpenFiles: () -> Un
             }
         }
         Spacer(Modifier.height(24.dp))
+        if (onOpenJadwal != null) {
+            OutlinedButton(onClick = onOpenJadwal, modifier = Modifier.fillMaxWidth()) { Text("Jadwal Kunjungan") }
+            Spacer(Modifier.height(8.dp))
+        }
         OutlinedButton(onClick = onOpenFiles, modifier = Modifier.fillMaxWidth()) { Text("File Tersimpan") }
         Spacer(Modifier.height(8.dp))
         Button(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth()) { Text("Logout") }

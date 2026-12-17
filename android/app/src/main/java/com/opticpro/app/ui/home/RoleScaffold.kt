@@ -32,6 +32,7 @@ import com.opticpro.app.ui.navigation.UserSession
 import com.opticpro.app.ui.resep.resepGraph
 import com.opticpro.app.ui.pesanan.pesananGraph
 import com.opticpro.app.ui.pdf.FilesScreen
+import com.opticpro.app.ui.jadwal.jadwalGraph
 
 data class TabItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -73,7 +74,13 @@ private fun RoleScaffold(
     ) { padding ->
         NavHost(nav, startDestination = tabs.first().route, modifier = Modifier.padding(padding)) {
             graph(nav)
-            composable(PROFILE) { ProfileScreen(user, onLogout, onOpenFiles = { nav.navigate("file_tersimpan") }) }
+            composable(PROFILE) {
+                ProfileScreen(
+                    user, onLogout,
+                    onOpenFiles = { nav.navigate("file_tersimpan") },
+                    onOpenJadwal = if (user.isAdmin) ({ nav.navigate("jadwal") }) else null,
+                )
+            }
             composable("file_tersimpan") { FilesScreen() }
         }
     }
@@ -94,7 +101,7 @@ fun CustomerHome(user: UserSession, onLogout: () -> Unit) = RoleScaffold(
     catalogGraph(nav, isAdmin = false)
     resepGraph(nav, isAdmin = false)
     pesananGraph(nav, isAdmin = false)
-    placeholder("jadwal", "Jadwal", "Dikerjakan pada Minggu 4")
+    jadwalGraph(nav, isAdmin = false)
 }
 
 @Composable
@@ -113,4 +120,5 @@ fun AdminHome(user: UserSession, onLogout: () -> Unit) = RoleScaffold(
     catalogGraph(nav, isAdmin = true)
     resepGraph(nav, isAdmin = true)
     pesananGraph(nav, isAdmin = true)
+    jadwalGraph(nav, isAdmin = true)
 }
